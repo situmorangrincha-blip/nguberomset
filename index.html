@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nguber Omset — Pivot Pencapaian</title>
+<meta name="claude:search" content="Web pivot table gaya neo-brutalist untuk monitoring omset sales. Upload Excel, lalu drag and drop kolom ke baris, kolom, nilai, dan filter untuk melihat target, MTD, persentase pencapaian, dan status ACHIEVE atau NOT. Kolom baru di Excel otomatis muncul sebagai field. Mirip PivotTable Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#12E0EE;--mag:#FF2E97;--yel:#FFE600;--ink:#000;--paper:#F3EEDF;--paper2:#E8E0C8;--white:#fff;
+--b:3px solid #000;--sh:4px 4px 0 #000;--sh2:2px 2px 0 #000;
+--f:"Newsreader","Source Serif 4",Georgia,serif;--m:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font-family:var(--f);font-weight:500;color:#000;background:var(--paper);font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;
+background-image:radial-gradient(#0000001a 1px,transparent 1px);background-size:18px 18px}
+button,select,input{font-family:inherit;font-size:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1500px;margin:0 auto;padding:20px 20px 60px}
+.top{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;margin-bottom:20px}
+.logo{display:flex;border:var(--b);box-shadow:var(--sh);background:#fff}
+.logo i{width:22px;display:block}.logo i:nth-child(1){background:var(--teal)}.logo i:nth-child(2){background:var(--mag)}.logo i:nth-child(3){background:var(--yel)}
+.logo i+i{border-left:var(--b)}
+.ttl{border:var(--b);box-shadow:var(--sh);background:var(--yel);padding:8px 18px}
+.ttl h1{margin:0;font-size:clamp(26px,4.6vw,46px);line-height:1;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
+.ttl p{margin:4px 0 0;font:700 12px var(--m);letter-spacing:.04em}
+.sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px;padding-bottom:6px;border-bottom:var(--b);display:flex;align-items:center;gap:8px}
+.sec b{background:#000;color:#fff;padding:1px 7px;font:700 12px var(--m)}
+.btn{border:var(--b);box-shadow:3px 3px 0 #000;background:#fff;padding:8px 14px;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.03em;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 #000}
+.btn.teal{background:var(--teal)}.btn.mag{background:var(--mag)}.btn.yel{background:var(--yel)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.bar-in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:var(--b);box-shadow:var(--sh);background:var(--teal);padding:12px 14px;margin-bottom:14px}
+.bar-in .info{flex:1;min-width:220px;font-weight:700}
+.bar-in .info small{display:block;font:400 12px var(--m);margin-top:2px}
+.sel{border:var(--b);background:#fff;padding:6px 8px;font-weight:700;box-shadow:var(--sh2);max-width:220px}
+.alert{border:var(--b);box-shadow:var(--sh);background:var(--yel);padding:10px 14px;margin-bottom:14px;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.alert .tag{background:#000;color:#fff;padding:0 7px;font:700 12px var(--m)}
+.alert button{margin-left:auto;border:var(--b);background:#fff;font-weight:700;cursor:pointer;padding:0 8px}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{border:var(--b);box-shadow:var(--sh);background:#fff}
+.card>h3{margin:0;padding:6px 10px;border-bottom:var(--b);font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.pane{padding:10px}
+#fq{width:100%;border:var(--b);padding:7px 9px;margin-bottom:10px;background:var(--paper);font-weight:500}
+.fl{display:flex;flex-direction:column;gap:7px;max-height:62vh;overflow:auto;padding:2px 4px 6px 2px}
+.fl h4{margin:6px 0 0;font:700 11px var(--m);letter-spacing:.06em;text-transform:uppercase}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid #000;background:#fff;box-shadow:var(--sh2);padding:4px 7px;font-weight:700;font-size:12px;cursor:grab;user-select:none;max-width:100%}
+.chip:active{cursor:grabbing}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .ty{font:700 10px var(--m);border:2px solid #000;padding:0 3px;background:var(--yel);min-width:22px;text-align:center}
+.chip.num .ty{background:var(--teal)}.chip.v .ty{background:var(--mag)}
+.chip.used{background:var(--paper2)}
+.chip .new{background:var(--mag);color:#fff;font:700 9px var(--m);padding:1px 4px;border:2px solid #000}
+.chip .x,.chip .fb{border:0;background:none;font-weight:700;cursor:pointer;padding:0 2px}
+.chip .fb{border:2px solid #000;background:var(--yel);font:700 10px var(--m);padding:1px 5px}
+.chip select{border:2px solid #000;background:var(--yel);font:700 10px var(--m);padding:1px}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:1150px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.zones{grid-template-columns:1fr}}
+.zone>h3.r{background:var(--teal)}.zone>h3.c{background:var(--mag)}.zone>h3.v{background:var(--yel)}.zone>h3.f{background:#fff}
+.zb{min-height:92px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:repeating-linear-gradient(45deg,#fff,#fff 8px,#faf6ea 8px,#faf6ea 16px)}
+.zb.over,.fl.over{background:var(--yel);outline:3px dashed #000;outline-offset:-6px}
+.ph{font:400 12px var(--m);color:#000a;align-self:center;width:100%;text-align:center}
+.set{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:12px;padding:10px 12px}
+.set label{display:flex;flex-direction:column;gap:3px;font:700 11px var(--m);text-transform:uppercase;letter-spacing:.05em}
+.set input[type=number]{width:84px;border:var(--b);padding:6px 8px;font-weight:700}
+.seg{display:flex;border:var(--b);box-shadow:var(--sh2)}
+.seg button{border:0;background:#fff;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;text-transform:uppercase}
+.seg button+button{border-left:var(--b)}
+.seg button.on{background:#000;color:#fff}
+.chk{flex-direction:row!important;align-items:center;gap:7px!important;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#000}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:640px){.kpis{grid-template-columns:1fr}}
+.kpi{border:var(--b);box-shadow:var(--sh);padding:10px 12px;background:#fff}
+.kpi small{font:700 11px var(--m);letter-spacing:.05em;text-transform:uppercase}
+.kpi strong{display:block;font:700 clamp(20px,2.6vw,30px) var(--m);letter-spacing:-.03em;margin-top:2px}
+.kpi.t{background:var(--teal)}.kpi.y{background:var(--yel)}
+.kpi .badge{margin-top:4px}
+.tw{overflow:auto;max-height:68vh;border-top:var(--b);background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:6px 10px;border-bottom:2px solid #000;white-space:nowrap}
+thead th{position:sticky;background:#000;color:#fff;font:700 11px var(--m);text-transform:uppercase;letter-spacing:.04em;text-align:right;z-index:2;border-bottom:2px solid #000}
+thead tr:first-child th{top:0}thead tr.r2 th{top:var(--h1,30px)}
+th.rl,td.rl{position:sticky;left:0;text-align:left!important;min-width:210px;z-index:1;background:#fff;border-right:2px solid #000}
+thead th.rl{z-index:4;background:#000}
+th.cg{background:var(--teal);color:#000;text-align:center;border-left:2px solid #000}
+th.cg.tot{background:var(--yel)}
+th.mh{cursor:pointer}th.mh:hover{background:#333}th.mh.g0{border-left:2px solid #fff}
+td.num{text-align:right;font-family:var(--m);font-weight:500}
+td.g0{border-left:2px solid #000}
+tr.par td{background:var(--paper2);font-weight:700}
+tr.par td.rl{background:var(--paper2)}
+tbody tr:hover td{background:#fff7a8}
+tfoot td{position:sticky;bottom:0;background:var(--yel)!important;font-weight:700;border-top:3px solid #000;border-bottom:0;z-index:2}
+.tg{border:2px solid #000;background:#fff;font:700 10px var(--m);width:20px;height:20px;margin-right:6px;cursor:pointer;padding:0;line-height:1}
+.badge{display:inline-block;border:2px solid #000;padding:1px 8px;font:700 11px var(--m);letter-spacing:.04em;box-shadow:var(--sh2)}
+.badge.ach{background:var(--teal)}.badge.not{background:var(--mag)}
+.pc{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pc .bar{width:70px;height:12px;border:2px solid #000;background:#fff;flex:none}
+.pc .bar i{display:block;height:100%}
+.pc .bar i.ok{background:var(--teal)}.pc .bar i.no{background:var(--mag)}
+.pc b{font:700 12px var(--m);min-width:54px;text-align:right}
+.neg{color:#c4005f}.mut{opacity:.4}
+.empty{padding:34px 16px;text-align:center;font-weight:700}
+.note{padding:8px 12px;font:400 12px var(--m);border-top:var(--b);background:var(--paper)}
+#pop{position:fixed;z-index:50;border:var(--b);box-shadow:var(--sh);background:#fff;min-width:190px;max-width:300px}
+#pop .ph2{padding:6px 10px;background:var(--yel);border-bottom:var(--b);font:700 11px var(--m);text-transform:uppercase}
+#pop .mb{display:flex;flex-direction:column;gap:6px;padding:8px}
+#pop .lst{max-height:260px;overflow:auto;padding:4px 8px}
+#pop .lst label{display:flex;gap:7px;align-items:center;padding:3px 0;cursor:pointer;font-size:12px;font-weight:700}
+#pop .lst input{accent-color:#000;width:16px;height:16px}
+#pop .ps{margin:8px;width:calc(100% - 16px);border:var(--b);padding:5px 7px}
+#pop .pf{display:flex;gap:6px;padding:8px;border-top:var(--b)}
+#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:90;max-width:min(380px,92vw)}
+.toast{display:flex;gap:10px;align-items:center;border:var(--b);box-shadow:var(--sh);background:#fff;padding:8px 10px;font-weight:700}
+.toast b{padding:2px 7px;border:2px solid #000;font:700 11px var(--m);background:var(--teal)}
+.toast.err b{background:var(--mag)}.toast.warn b{background:var(--yel)}
+.toast button{margin-left:auto;border:0;background:none;font-size:18px;font-weight:700;cursor:pointer}
+#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+#modal[hidden],#pop[hidden],#ov[hidden]{display:none}
+.mbox{border:var(--b);box-shadow:8px 8px 0 #000;background:#fff;padding:18px;max-width:420px}
+.mbox h3{margin:0 0 6px;text-transform:uppercase;font-size:20px}
+.mbox div{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}
+#ov{position:fixed;inset:0;background:var(--teal);opacity:.92;z-index:80;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,5vw,48px);font-weight:700;text-transform:uppercase;border:12px dashed #000;pointer-events:none;text-align:center}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="ttl"><h1>Nguber Omset</h1><p>DRAG. DROP. PIVOT. ACHIEVE.</p></div>
+  </div>
+
+  <div class="bar-in">
+    <div class="info"><span id="fname">Belum ada data</span><small id="fmeta">Upload Excel atau drag file .xlsx ke mana aja di halaman ini</small></div>
+    <select class="sel" id="sheetSel" aria-label="Pilih sheet" hidden></select>
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+    <button class="btn" id="up">⬆ Upload Excel</button>
+    <button class="btn yel" id="exp">⬇ Export Excel</button>
+    <button class="btn mag" id="rst">Reset layout</button>
+  </div>
+  <div id="newBox"></div>
+
+  <div class="grid">
+    <aside>
+      <div class="sec"><b>1</b> Field Excel</div>
+      <div class="card" data-drop="fields" id="fpane">
+        <h3><span>Field</span><span id="fcnt"></span></h3>
+        <div class="pane">
+          <input id="fq" type="search" placeholder="Cari field…" aria-label="Cari field">
+          <div class="fl" id="fl"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="sec"><b>2</b> Susun pivot — drop field ke zona</div>
+      <div class="zones">
+        <div class="card zone"><h3 class="r">Baris</h3><div class="zb" data-drop="rows" id="z-rows"></div></div>
+        <div class="card zone"><h3 class="c">Kolom</h3><div class="zb" data-drop="cols" id="z-cols"></div></div>
+        <div class="card zone"><h3 class="v">Nilai</h3><div class="zb" data-drop="vals" id="z-vals"></div></div>
+        <div class="card zone"><h3 class="f">Filter</h3><div class="zb" data-drop="filt" id="z-filt"></div></div>
+      </div>
+      <div class="card set">
+        <label>Kolom TARGET<select class="sel" id="tgt"></select></label>
+        <label>Kolom MTD (actual)<select class="sel" id="act"></select></label>
+        <label>Batas ACHIEVE (%)<input type="number" id="thr" min="0" step="1" value="100"></label>
+        <label>Satuan angka<span class="seg" id="unit"><button data-u="full">Rp penuh</button><button data-u="jt">Juta</button></span></label>
+        <label class="chk"><input type="checkbox" id="h0"> Sembunyikan baris 0</label>
+      </div>
+
+      <div class="sec"><b>3</b> Hasil</div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card" style="overflow:hidden">
+        <div class="tw" id="tw"><table id="pv"></table></div>
+        <div class="note" id="pnote"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="pop" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden><div class="mbox"><h3>Reset layout?</h3><p>Susunan baris, kolom, nilai, dan filter balik ke default. Data Excel tetap aman.</p><div><button class="btn" id="mNo">Batal</button><button class="btn mag" id="mYes">Reset</button></div></div></div>
+<div id="ov" hidden>Lepas file Excel di sini</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALIAS={Y:'Salesman'};
+const VL={'§pct':'% PENCAPAIAN','§status':'STATUS','§gap':'GAP vs TARGET'};
+const AG={sum:'SUM',count:'COUNT',avg:'AVG',min:'MIN',max:'MAX',dc:'UNIK'};
+const isV=f=>f[0]==='§';
+const label=f=>VL[f]||(ALIAS[f]?`${ALIAS[f]} (${f})`:f);
+const nat=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
+const blank=()=>({rows:[],cols:[],vals:[],filt:[],fsel:{},tgt:null,act:null,thr:100,unit:'full',hide0:false,sort:null,col:{}});
+let LAST=null,DL=null,D=null,FM={},WB=null,C=blank(),DR=null,NEW=[],hotCfg=null,M=[],CK={keys:[],of:{}};
+const hot=window.claude?.hot;
+
+function toast(msg,kind='ok'){const t=document.createElement('div');t.className='toast '+kind;
+ t.innerHTML=`<b>${kind==='err'?'ERROR':kind==='warn'?'INFO':'OK'}</b><span>${esc(msg)}</span><button aria-label="Tutup">×</button>`;
+ $('#toasts').append(t);t.querySelector('button').onclick=()=>t.remove();setTimeout(()=>t.remove(),5500)}
+
+/* ---------- load data ---------- */
+function parseSheet(ws,name){
+ const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false});
+ let h=-1;
+ for(let r=0;r<Math.min(aoa.length,60);r++){const ne=aoa[r].filter(v=>v!=null&&v!=='');
+  if(ne.length>=3&&ne.filter(v=>typeof v==='string').length>=ne.length*.8){h=r;break}}
+ if(h<0)return null;
+ const hr=aoa[h];let a=hr.findIndex(v=>v!=null&&v!==''),b=hr.length-1;while(b>a&&(hr[b]==null||hr[b]===''))b--;
+ const seen={};
+ const headers=hr.slice(a,b+1).map((v,i)=>{let n=v==null||v===''?'Kolom '+(a+i+1):String(v).trim();
+  if(seen[n]){seen[n]++;n+=` (${seen[n]})`}else seen[n]=1;return n});
+ const rows=[];
+ for(const r of aoa.slice(h+1)){
+  const x=r.slice(a,b+1).map(v=>{if(v instanceof Date)return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+   if(typeof v==='string'){v=v.trim();if(v[0]==='#'&&/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NULL!|NUM!)$/.test(v))return null}return v});
+  while(x.length<headers.length)x.push(null);
+  if(x.every(v=>v==null||v===''))continue;
+  if(x.some(v=>typeof v==='string'&&/^grand total$/i.test(v)))continue;
+  rows.push(x)}
+ return{sheet:name,headers,rows};
+}
+function pickSheet(){
+ let best=null;
+ for(const n of WB.SheetNames){const p=parseSheet(WB.Sheets[n],n);if(!p)continue;WB._c[n]=p;
+  if(!best&&p.headers.some(h=>/mtd/i.test(h)))best=n}
+ return best||WB.SheetNames.find(n=>WB._c[n])||WB.SheetNames[0];
+}
+function readFile(file){
+ if(typeof XLSX==='undefined')return toast('Library Excel belum kebuka. Cek koneksi lalu coba lagi.','err');
+ const fr=new FileReader();
+ fr.onload=()=>{try{
+  WB=XLSX.read(fr.result,{type:'array',cellDates:true});WB._c={};WB.file=file.name;
+  const s=pickSheet();const sel=$('#sheetSel');
+  sel.innerHTML=WB.SheetNames.filter(n=>WB._c[n]).map(n=>`<option ${n===s?'selected':''}>${esc(n)}</option>`).join('');
+  sel.hidden=sel.options.length<2;
+  if(!WB._c[s])return toast('Header tabel nggak ketemu di file ini.','err');
+  setData(WB._c[s],file.name);toast(`${file.name} kebaca: ${WB._c[s].rows.length.toLocaleString('id-ID')} baris`);
+ }catch(e){console.error(e);toast('File gagal dibaca. Pastikan format .xlsx.','err')}};
+ fr.readAsArrayBuffer(file);
+}
+function setData(o,file){
+ const fields=o.headers.map((h,i)=>{let n=0,k=0;for(const r of o.rows){const v=r[i];if(v==null||v==='')continue;k++;if(typeof v==='number')n++}
+  return{n:h,i,t:k&&n/k>=.8?'num':'text'}});
+ D={sheet:o.sheet,rows:o.rows,fields,file};FM={};fields.forEach(f=>FM[f.n]=f);
+ loadCfg();renderAll();
+}
+function pick(res,ex){for(const re of res){const f=D.fields.find(f=>f.t==='num'&&f.n!==ex&&re.test(f.n));if(f)return f.n}return null}
+function guess(){if(!C.tgt)C.tgt=pick([/target/i,/^total$/i,/plan/i]);if(!C.act)C.act=pick([/^mtd/i,/mtd|actual|realis/i],C.tgt)}
+function defaults(){
+ guess();
+ let r=D.fields.find(f=>f.t==='text'&&/^(y|salesman|nama salesman|sales|rute|deskripsi rute)$/i.test(f.n))||D.fields.find(f=>f.t==='text'&&/salesman/i.test(f.n));
+ if(!r){r=D.fields.find(f=>{if(f.t!=='text')return false;const u=new Set(D.rows.map(x=>x[f.i]));return u.size>1&&u.size<=60})}
+ if(r)C.rows=[r.n];
+ C.vals=[];
+ if(C.tgt)C.vals.push({f:C.tgt,a:'sum'});
+ if(C.act)C.vals.push({f:C.act,a:'sum'});
+ if(C.tgt&&C.act)C.vals.push({f:'§pct',a:'v'},{f:'§status',a:'v'});
+ else{const n=D.fields.find(f=>f.t==='num');if(n)C.vals.push({f:n.n,a:'sum'})}
+}
+function loadCfg(){
+ let s=null;try{s=JSON.parse(localStorage.getItem('nguber:cfg:'+D.sheet)||'null')}catch(e){}
+ if(hotCfg&&hotCfg.sheet===D.sheet)s=hotCfg.cfg;
+ C=Object.assign(blank(),s||{});
+ const ok=n=>FM[n];
+ C.rows=C.rows.filter(ok);C.cols=C.cols.filter(ok);C.filt=C.filt.filter(ok);C.vals=C.vals.filter(m=>isV(m.f)||FM[m.f]);
+ if(!FM[C.tgt])C.tgt=null;if(!FM[C.act])C.act=null;
+ if(!s)defaults();else guess();
+ for(const n of Object.keys(C.fsel)){if(!FM[n])delete C.fsel[n]}
+ let known=null;try{known=JSON.parse(localStorage.getItem('nguber:known:'+D.sheet)||'null')}catch(e){}
+ NEW=known?D.fields.map(f=>f.n).filter(n=>!known.includes(n)):[];
+ try{localStorage.setItem('nguber:known:'+D.sheet,JSON.stringify(D.fields.map(f=>f.n)))}catch(e){}
+}
+function save(){try{localStorage.setItem('nguber:cfg:'+D.sheet,JSON.stringify(C))}catch(e){}}
+
+/* ---------- compute ---------- */
+const tv=(f,v)=>(v==null||v===''||(v===0&&f.t==='text'))?'(kosong)':String(v);
+function filteredIdx(){
+ const sets=C.filt.filter(n=>C.fsel[n]).map(n=>[FM[n],new Set(C.fsel[n])]);const out=[];
+ for(let r=0;r<D.rows.length;r++){let ok=true;for(const[f,s]of sets){if(!s.has(tv(f,D.rows[r][f.i]))){ok=false;break}}if(ok)out.push(r)}
+ return out}
+function sumF(idx,n){const f=FM[n];if(!f)return 0;let s=0;for(const r of idx){const v=D.rows[r][f.i];if(typeof v==='number')s+=v}return s}
+function calc(idx,m){
+ if(!idx.length)return null;
+ if(isV(m.f)){const t=sumF(idx,C.tgt),a=sumF(idx,C.act);return{t,a,pct:t>0?a/t*100:null,ok:a>=t*C.thr/100-1e-9}}
+ const f=FM[m.f];let n=0,s=0,mn=Infinity,mx=-Infinity;const u=new Set();
+ for(const r of idx){const v=D.rows[r][f.i];if(v==null||v==='')continue;n++;
+  if(m.a==='dc')u.add(v);if(typeof v==='number'){s+=v;if(v<mn)mn=v;if(v>mx)mx=v}}
+ switch(m.a){case'count':return n;case'dc':return u.size;case'avg':return n?s/n:null;case'min':return mn===Infinity?null:mn;case'max':return mx===-Infinity?null:mx;default:return n?s:null}
+}
+function cellsOf(n){
+ if(n.cells)return n.cells;const cells=new Map();const by=new Map();
+ if(CK.keys.length)for(const r of n.idx){const k=CK.of[r];let a=by.get(k);if(!a)by.set(k,a=[]);a.push(r)}
+ for(const k of CK.keys)cells.set(k,M.map(m=>calc(by.get(k)||[],m)));
+ cells.set('§T',M.map(m=>calc(n.idx,m)));return n.cells=cells}
+function grp(n,l,R){const m=new Map();
+ for(const r of n.idx){const k=tv(R[l],D.rows[r][R[l].i]);let c=m.get(k);if(!c){c={key:n.key+'\u0001'+k,label:k,lvl:l,idx:[],ch:null};m.set(k,c)}c.idx.push(r)}
+ n.ch=[...m.values()];if(l+1<R.length)n.ch.forEach(c=>grp(c,l+1,R))}
+function sv(v,m){if(v==null)return-Infinity;if(typeof v==='object')return m.f==='§gap'?v.a-v.t:(v.pct!=null?v.pct:(v.ok?1e9:-1e9));return v}
+function isZero(n){return cellsOf(n).get('§T').every(v=>v==null||(typeof v==='number'?v===0:(v.t===0&&v.a===0)))}
+function sortCh(ch,groups){
+ const s=C.sort;if(s&&s.mi<M.length&&groups[s.gi]!==undefined){const g=groups[s.gi],d=s.dir==='asc'?1:-1;
+  return[...ch].sort((a,b)=>{const x=sv(cellsOf(a).get(g)[s.mi],M[s.mi]),y=sv(cellsOf(b).get(g)[s.mi],M[s.mi]);return(x-y)*d||nat(a.label,b.label)})}
+ return[...ch].sort((a,b)=>nat(a.label,b.label))}
+function walk(n,out,groups){let ch=n.ch;if(C.hide0)ch=ch.filter(c=>!isZero(c));
+ for(const c of sortCh(ch,groups)){out.push(c);if(c.ch&&!C.col[c.key])walk(c,out,groups)}}
+
+/* ---------- format ---------- */
+const fnum=(v,m)=>{if(v==null)return'';const cnt=m.a==='count'||m.a==='dc';
+ if(C.unit==='jt'&&!cnt)return(v/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';
+ return v.toLocaleString('id-ID',{maximumFractionDigits:0})};
+const fpct=p=>p.toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
+function mlabel(m){if(isV(m.f))return VL[m.f];let s=(m.a==='sum'?'':AG[m.a]+' ')+label(m.f);if(m.f===C.tgt)s+=' · TARGET';if(m.f===C.act)s+=' · ACTUAL';return s}
+function cell(v,m,cls){
+ let h='';
+ if(v==null)h='<span class="mut">–</span>';
+ else if(m.f==='§pct')h=v.pct==null?'<span class="mut">—</span>':`<div class="pc"><span class="bar"><i class="${v.ok?'ok':'no'}" style="width:${Math.max(0,Math.min(100,v.pct))}%"></i></span><b>${fpct(v.pct)}</b></div>`;
+ else if(m.f==='§status')h=`<span class="badge ${v.ok?'ach':'not'}">${v.ok?'ACHIEVE':'NOT'}</span>`;
+ else if(m.f==='§gap'){const g=v.a-v.t;h=`<span class="${g<0?'neg':''}">${g>0?'+':''}${fnum(g,{a:'sum'})}</span>`}
+ else h=fnum(v,m);
+ return`<td class="${m.f==='§status'||m.f==='§pct'?'':'num'} ${cls}" ${m.f==='§status'?'style="text-align:right"':''}>${h}</td>`}
+
+/* ---------- render ---------- */
+function renderAll(){renderFields();renderZones();renderSettings();renderPivot();$('#newBox').innerHTML=NEW.length?`<div class="alert"><span class="tag">BARU</span><span>${NEW.length} kolom baru terdeteksi: ${NEW.map(n=>esc(label(n))).join(', ')}. Udah masuk daftar field, tinggal drag.</span><button aria-label="Tutup" onclick="this.parentNode.remove()">×</button></div>`:'';
+ $('#fname').textContent=D?D.file:'Belum ada data';
+ $('#fmeta').textContent=D?`Sheet "${D.sheet}" · ${D.rows.length.toLocaleString('id-ID')} baris · ${D.fields.length} kolom`:'Upload Excel atau drag file .xlsx ke mana aja di halaman ini';
+ if(D){save();hot?.snapshot(()=>({sheet:D.sheet,cfg:C}))}}
+function renderFields(){
+ if(!D){$('#fl').innerHTML='<div class="ph">Upload Excel dulu</div>';$('#fcnt').textContent='';return}
+ const q=($('#fq').value||'').toLowerCase();
+ const used=new Set([...C.rows,...C.cols,...C.filt,...C.vals.map(m=>m.f)]);
+ const ch=(f,t)=>`<div class="chip ${t} ${used.has(f)?'used':''}" tabindex="0" draggable="true" data-drag="${esc(f)}" data-zone="fields" title="Drag ke zona, atau klik"><span class="ty">${t==='num'?'#':t==='v'?'ƒ':'Aa'}</span><span class="nm">${esc(label(f))}</span>${NEW.includes(f)?'<span class="new">BARU</span>':''}</div>`;
+ const own=D.fields.filter(f=>!q||label(f.n).toLowerCase().includes(q));
+ const vir=Object.keys(VL).filter(f=>!q||VL[f].toLowerCase().includes(q));
+ $('#fl').innerHTML=`<h4>Dari Excel</h4>${own.map(f=>ch(f.n,f.t)).join('')||'<div class="ph">Nggak ada</div>'}<h4>Kalkulasi pencapaian</h4>${vir.map(f=>ch(f,'v')).join('')}`;
+ $('#fcnt').textContent=D.fields.length+' kolom'}
+function zoneHTML(z){
+ const items=z==='vals'?C.vals.map(m=>m.f):C[z];
+ if(!items.length)return'<div class="ph">Drop field di sini</div>';
+ return items.map((f,i)=>{const v=isV(f),t=v?'v':FM[f].t;const m=z==='vals'?C.vals[i]:null;
+  return`<div class="chip ${t}" draggable="true" data-drag="${esc(f)}" data-zone="${z}" data-i="${i}"><span class="ty">${t==='num'?'#':v?'ƒ':'Aa'}</span><span class="nm">${esc(label(f))}</span>`+
+  (z==='vals'&&!v?`<select data-agg="${i}" aria-label="Agregasi">${Object.entries(AG).map(([k,l])=>`<option value="${k}" ${m.a===k?'selected':''}>${l}</option>`).join('')}</select>`:'')+
+  (z==='filt'?`<button class="fb" data-filt="${esc(f)}">▾ ${C.fsel[f]?C.fsel[f].length+' dipilih':'SEMUA'}</button>`:'')+
+  `<button class="x" data-rm="${z}:${i}" aria-label="Hapus">×</button></div>`}).join('')}
+function renderZones(){for(const z of['rows','cols','vals','filt'])$('#z-'+z).innerHTML=zoneHTML(z)}
+function renderSettings(){
+ const nums=D?D.fields.filter(f=>f.t==='num'):[];
+ const opt=v=>`<option value="">— pilih —</option>`+nums.map(f=>`<option ${f.n===v?'selected':''} value="${esc(f.n)}">${esc(label(f.n))}</option>`).join('');
+ $('#tgt').innerHTML=opt(C.tgt);$('#act').innerHTML=opt(C.act);$('#thr').value=C.thr;$('#h0').checked=C.hide0;
+ $$('#unit button').forEach(b=>b.classList.toggle('on',b.dataset.u===C.unit))}
+function renderPivot(){
+ const tb=$('#pv');
+ if(!D){tb.innerHTML='<tbody><tr><td class="empty">Upload file Excel buat mulai.</td></tr></tbody>';$('#kpis').innerHTML='';$('#pnote').textContent='';return}
+ const idx=filteredIdx();
+ M=C.vals.filter(m=>isV(m.f)||FM[m.f]);
+ // kpi
+ const t=sumF(idx,C.tgt),a=sumF(idx,C.act),pct=t>0?a/t*100:null,ok=a>=t*C.thr/100-1e-9;
+ $('#kpis').innerHTML=C.tgt&&C.act?`<div class="kpi"><small>Target · ${esc(label(C.tgt))}</small><strong>${fnum(t,{a:'sum'})}</strong></div><div class="kpi y"><small>Actual · ${esc(label(C.act))}</small><strong>${fnum(a,{a:'sum'})}</strong></div><div class="kpi t"><small>Pencapaian total</small><strong>${pct==null?'—':fpct(pct)}</strong><span class="badge ${ok?'ach':'not'}">${ok?'ACHIEVE':'NOT'}</span></div>`:
+  `<div class="alert" style="grid-column:1/-1;margin:0"><span class="tag">INFO</span><span>Pilih kolom TARGET dan MTD di pengaturan biar % pencapaian dan status kebaca.</span></div>`;
+ if(!M.length){tb.innerHTML='<tbody><tr><td class="empty">Drop field ke zona NILAI (mis. Target, MTD, % PENCAPAIAN, STATUS).</td></tr></tbody>';$('#pnote').textContent='';return}
+ // columns
+ CK={keys:[],of:{}};const CF=C.cols.map(n=>FM[n]);
+ if(CF.length){const s=new Set();for(const r of idx){const k=CF.map(f=>tv(f,D.rows[r][f.i])).join(' / ');CK.of[r]=k;s.add(k)}CK.keys=[...s].sort(nat)}
+ const groups=CK.keys.length?[...CK.keys,'§T']:['§T'];const multi=CK.keys.length>0;
+ const root={key:'',label:'TOTAL',lvl:-1,idx,ch:null};const RF=C.rows.map(n=>FM[n]);
+ if(RF.length)grp(root,0,RF);
+ const out=[];if(root.ch)walk(root,out,groups);
+ const cap=out.length>3000;const vis=cap?out.slice(0,3000):out;
+ // head
+ const so=(mi,gi)=>C.sort&&C.sort.mi===mi&&C.sort.gi===gi?(C.sort.dir==='asc'?' ▲':' ▼'):'';
+ const mrow=groups.map((g,gi)=>M.map((m,mi)=>`<th class="mh ${mi===0&&gi>0?'g0':''}" data-sort="${mi}:${gi}">${esc(mlabel(m))}${so(mi,gi)}</th>`).join('')).join('');
+ const rl=esc(C.rows.map(label).join(' › ')||'TOTAL');
+ let h=`<thead>`;
+ if(multi)h+=`<tr><th class="rl" rowspan="2">${rl}</th>${groups.map(g=>`<th class="cg ${g==='§T'?'tot':''}" colspan="${M.length}">${g==='§T'?'TOTAL':esc(g)}</th>`).join('')}</tr><tr class="r2">${mrow}</tr>`;
+ else h+=`<tr><th class="rl">${rl}</th>${mrow}</tr>`;
+ h+='</thead><tbody>';
+ const rowCells=n=>{const cs=cellsOf(n);return groups.map((g,gi)=>M.map((m,mi)=>cell(cs.get(g)[mi],m,mi===0&&gi>0?'g0':'')).join('')).join('')};
+ for(const n of vis){
+  const tg=n.ch?`<button class="tg" data-tg="${esc(n.key)}" aria-label="Buka tutup">${C.col[n.key]?'▶':'▼'}</button>`:'';
+  h+=`<tr class="${n.ch?'par':''}"><td class="rl" style="padding-left:${10+n.lvl*18}px">${tg}${esc(n.label)}</td>${rowCells(n)}</tr>`}
+ h+=`</tbody><tfoot><tr><td class="rl" style="background:var(--yel)">GRAND TOTAL</td>${rowCells(root)}</tr></tfoot>`;
+ tb.innerHTML=h;LAST={groups,multi,vis,root,rl:C.rows.map(label).join(' › ')||'TOTAL'};
+ const h1=tb.querySelector('thead tr:first-child');tb.style.setProperty('--h1',(h1?h1.offsetHeight:30)+'px');
+ $('#pnote').textContent=`${idx.length.toLocaleString('id-ID')} dari ${D.rows.length.toLocaleString('id-ID')} baris data dipakai${cap?' · tampil 3.000 baris pertama, pakai filter biar lebih ringkas':''} · klik judul kolom nilai buat sort · status ACHIEVE kalau MTD ≥ ${C.thr}% target`;
+}
+
+/* ---------- interactions ---------- */
+function handleDrop(z,pos){
+ if(!DR||!D)return;const{f,zone,i}=DR;DR=null;
+ if(isV(f)&&z!=='vals'&&z!=='fields'){toast('Kalkulasi pencapaian cuma bisa masuk zona NILAI','warn');return}
+ if(zone&&zone!=='fields'){C[zone].splice(i,1);if(zone===z&&pos!=null&&pos>i)pos--}
+ if(z==='fields'){renderAll();return}
+ if(z==='vals'){const m={f,a:isV(f)?'v':FM[f].t==='num'?'sum':'count'};C.vals.splice(pos==null?C.vals.length:pos,0,m)}
+ else{
+  if(C[z].includes(f)){toast('Field itu udah ada di zona ini','warn');renderAll();return}
+  if(z==='rows')C.cols=C.cols.filter(x=>x!==f);if(z==='cols')C.rows=C.rows.filter(x=>x!==f);
+  C[z].splice(pos==null?C[z].length:pos,0,f)}
+ renderAll()}
+document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-drag]');if(!c)return;
+ DR={f:c.dataset.drag,zone:c.dataset.zone,i:+c.dataset.i};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',DR.f)});
+document.addEventListener('dragend',()=>{DR=null;$$('.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{
+ if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('#ov').hidden=false;return}
+ const z=e.target.closest('[data-drop]');if(!z||!DR)return;e.preventDefault();
+ $$('.over').forEach(x=>x!==z&&x.classList.remove('over'));
+ (z.dataset.drop==='fields'?$('#fl'):z).classList.add('over')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget){$('#ov').hidden=true;$$('.over').forEach(x=>x.classList.remove('over'))}});
+document.addEventListener('drop',e=>{
+ $('#ov').hidden=true;
+ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length&&!DR){e.preventDefault();readFile(e.dataTransfer.files[0]);return}
+ const z=e.target.closest('[data-drop]');if(!z||!DR)return;e.preventDefault();
+ $$('.over').forEach(x=>x.classList.remove('over'));
+ const c=e.target.closest('.chip[data-i]');const pos=c&&c.dataset.zone===z.dataset.drop?+c.dataset.i:null;
+ handleDrop(z.dataset.drop,pos)});
+
+const pop=$('#pop');
+function openAt(a){const r=a.getBoundingClientRect();pop.hidden=false;
+ pop.style.left=Math.min(r.left,innerWidth-pop.offsetWidth-10)+'px';
+ pop.style.top=Math.min(r.bottom+6,innerHeight-pop.offsetHeight-10)+'px'}
+function menu(a,f){const v=isV(f);
+ pop.innerHTML=`<div class="ph2">Taruh "${esc(label(f))}" ke…</div><div class="mb">${(v?[['vals','Nilai']]:[['rows','Baris'],['cols','Kolom'],['vals','Nilai'],['filt','Filter']]).map(([z,l])=>`<button class="btn ${z==='rows'?'teal':z==='cols'?'mag':z==='vals'?'yel':''}" data-to="${z}">${l}</button>`).join('')}</div>`;
+ pop.dataset.f=f;openAt(a)}
+function filterPop(a,n){
+ const f=FM[n];const vals=[...new Set(D.rows.map(r=>tv(f,r[f.i])))].sort(nat);
+ const sel=new Set(C.fsel[n]||vals);
+ pop.innerHTML=`<div class="ph2">Filter: ${esc(label(n))}</div><input class="ps" placeholder="Cari…" aria-label="Cari nilai"><div class="lst">${vals.slice(0,500).map(v=>`<label><input type="checkbox" value="${esc(v)}" ${sel.has(v)?'checked':''}>${esc(v)}</label>`).join('')}</div>${vals.length>500?'<div class="note">Menampilkan 500 nilai pertama, pakai pencarian</div>':''}<div class="pf"><button class="btn" data-all="1">Semua</button><button class="btn" data-none="1">Kosong</button></div>`;
+ pop._f=n;pop._vals=vals;pop._sel=sel;pop.dataset.f='';openAt(a)}
+function applySel(){const n=pop._f,s=pop._sel;if(s.size===pop._vals.length)delete C.fsel[n];else C.fsel[n]=[...s];renderZones();renderPivot();save();hot?.snapshot(()=>({sheet:D.sheet,cfg:C}))}
+document.addEventListener('mousedown',e=>{if(!pop.hidden&&!e.target.closest('#pop'))pop.hidden=true});
+pop.addEventListener('click',e=>{
+ const to=e.target.closest('[data-to]');if(to){DR={f:pop.dataset.f,zone:'fields'};pop.hidden=true;handleDrop(to.dataset.to,null);return}
+ if(e.target.closest('[data-all]')){pop._vals.forEach(v=>pop._sel.add(v));$$('#pop .lst input').forEach(i=>i.checked=true);applySel()}
+ if(e.target.closest('[data-none]')){pop._sel.clear();$$('#pop .lst input').forEach(i=>i.checked=false);applySel()}});
+pop.addEventListener('change',e=>{if(e.target.matches('.lst input')){e.target.checked?pop._sel.add(e.target.value):pop._sel.delete(e.target.value);applySel()}});
+pop.addEventListener('input',e=>{if(e.target.matches('.ps')){const q=e.target.value.toLowerCase();$$('#pop .lst label').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?'':'none')}});
+
+document.addEventListener('click',e=>{
+ const rm=e.target.closest('[data-rm]');if(rm){const[z,i]=rm.dataset.rm.split(':');(z==='vals'?C.vals:C[z]).splice(+i,1);renderAll();return}
+ const fb=e.target.closest('[data-filt]');if(fb){filterPop(fb,fb.dataset.filt);return}
+ const fc=e.target.closest('#fl .chip');if(fc){menu(fc,fc.dataset.drag);return}
+ const tg=e.target.closest('[data-tg]');if(tg){const k=tg.dataset.tg;C.col[k]=!C.col[k];renderAll();return}
+ const th=e.target.closest('th[data-sort]');if(th){const[mi,gi]=th.dataset.sort.split(':').map(Number);
+  C.sort=C.sort&&C.sort.mi===mi&&C.sort.gi===gi?{mi,gi,dir:C.sort.dir==='desc'?'asc':'desc'}:{mi,gi,dir:'desc'};renderAll();return}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#fl .chip'))e.target.click();if(e.key==='Escape'){pop.hidden=true;$('#modal').hidden=true}});
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-agg]')){C.vals[+e.target.dataset.agg].a=e.target.value;renderAll()}});
+$('#tgt').onchange=e=>{C.tgt=e.target.value||null;renderAll()};
+$('#act').onchange=e=>{C.act=e.target.value||null;renderAll()};
+$('#thr').oninput=e=>{C.thr=Math.max(0,+e.target.value||0);renderPivot();save()};
+$('#h0').onchange=e=>{C.hide0=e.target.checked;renderAll()};
+$('#unit').onclick=e=>{const b=e.target.closest('button');if(b){C.unit=b.dataset.u;renderAll()}};
+$('#fq').oninput=renderFields;
+$('#up').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value=''};
+$('#sheetSel').onchange=e=>{const n=e.target.value;const p=WB._c[n]||parseSheet(WB.Sheets[n],n);if(!p)return toast('Sheet itu nggak punya tabel yang kebaca','err');setData(p,WB.file)};
+$('#rst').onclick=()=>{if(D)$('#modal').hidden=false};
+$('#mNo').onclick=()=>$('#modal').hidden=true;
+$('#mYes').onclick=()=>{$('#modal').hidden=true;C=blank();defaults();renderAll();toast('Layout balik ke default')};
+function buildWB(){
+ const{groups,multi,vis,root,rl}=LAST;const head=[rl],fm=[null];
+ groups.forEach(g=>M.forEach(m=>{head.push((multi?(g==='§T'?'TOTAL':g)+' | ':'')+mlabel(m));fm.push(m.f==='§pct'?'0.0%':(m.f==='§status'?null:(m.a==='count'||m.a==='dc'?'#,##0':'#,##0')))}));
+ const row=(n,lab)=>{const cs=cellsOf(n),r=[lab];
+  groups.forEach(g=>M.forEach((m,mi)=>{const v=cs.get(g)[mi];
+   r.push(v==null?null:m.f==='§pct'?(v.pct==null?null:v.pct/100):m.f==='§status'?(v.ok?'ACHIEVE':'NOT'):m.f==='§gap'?v.a-v.t:v)}));return r};
+ const aoa=[head,...vis.map(n=>row(n,'   '.repeat(Math.max(0,n.lvl))+n.label)),row(root,'GRAND TOTAL')];
+ const ws=XLSX.utils.aoa_to_sheet(aoa);
+ for(let r=1;r<aoa.length;r++)fm.forEach((z,c)=>{const a=XLSX.utils.encode_cell({r,c});if(z&&ws[a]&&typeof ws[a].v==='number')ws[a].z=z});
+ ws['!cols']=head.map((h,i)=>({wch:i?Math.max(14,Math.min(30,h.length+2)):34}));
+ ws['!freeze']={xSplit:1,ySplit:1};
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Pivot');return wb}
+$('#exp').onclick=async()=>{
+ if(!D||!LAST)return toast('Belum ada pivot buat di-export','warn');
+ if(typeof XLSX==='undefined')return toast('Library Excel belum kebuka','err');
+ const name=`Nguber_Omset_Pivot_${new Date().toISOString().slice(0,10)}.xlsx`;
+ try{const wb=buildWB();
+  if(DL){const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await DL.save({filename:name,data:new Blob([out])});toast('Excel tersimpan: '+name)}
+  else{XLSX.writeFile(wb,name);toast('Export jalan. Cek folder download.')}
+ }catch(e){if(e&&e.code==='declined')return;console.error(e);toast('Export gagal'+(e&&e.message?': '+e.message:''),'err')}};
+new ResizeObserver(()=>{const h=$('#pv thead tr:first-child');if(h)$('#pv').style.setProperty('--h1',h.offsetHeight+'px')}).observe($('#tw'));
+
+try{window.claude?.use?.('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+async function boot(){
+ renderAll();
+ try{const r=await fetch('data.json');if(!r.ok)throw 0;const j=await r.json();if(j&&j.rows&&j.rows.length)setData(j,'contoh-data')}catch(e){}
+}
+hot?.ready?hot.ready(d=>{hotCfg=d&&d.cfg?d:null;boot()}):boot();
+})();
+</script>
+</body>
+</html>
